@@ -12,6 +12,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 
+ADD --chown=node:node .deploy-frontend-dependencies.tar.gz ./
 ADD --chown=node:node .deploy-frontend-runtime.tar.gz ./
 
 RUN mkdir -p /app/.next/cache && chown -R node:node /app/.next/cache

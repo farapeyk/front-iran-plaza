@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/production.yml'), 'utf8');
 const offlineDockerfile = fs.readFileSync(path.join(root, 'deploy/ci/Dockerfile.offline'), 'utf8');
+const uploadClient = fs.readFileSync(path.join(root, 'deploy/ci/upload-release.sh'), 'utf8');
 
 test('production workflow creates the standalone bundle inside Alpine on the runner', () => {
   assert.match(workflow, /Prepare offline Alpine standalone bundle/);
@@ -23,7 +24,21 @@ test('deployment package is derived from the reviewed SHA and size limited', () 
   assert.match(workflow, /test "\$archive_bytes" -le \$\(\(512 \* 1024 \* 1024\)\)/);
 });
 
+test('production build is tested once in Alpine and upload resumes in verified chunks', () => {
+  assert.match(workflow, /pnpm run build\s+pnpm run test:production/);
+  assert.equal((workflow.match(/pnpm run build/g) || []).length, 1);
+  assert.match(workflow, /frontend-dependencies\.tar\.gz/);
+  assert.match(workflow, /rm -rf \.next\/standalone\/node_modules/);
+  assert.match(workflow, /frontend-deps "\$dependency_revision"/);
+  assert.match(workflow, /deploy\/ci\/upload-release\.sh/);
+  assert.match(uploadClient, /chunk_size=\$\(\(4 \* 1024 \* 1024\)\)/);
+  assert.match(uploadClient, /upload-status \$component \$revision/);
+  assert.match(uploadClient, /upload-finalize \$component \$revision/);
+  assert.match(uploadClient, /attempt <= 10/);
+});
+
 test('production hosts assemble the image without Corepack or pnpm', () => {
+  assert.match(offlineDockerfile, /ADD --chown=node:node \.deploy-frontend-dependencies\.tar\.gz/);
   assert.match(offlineDockerfile, /ADD --chown=node:node \.deploy-frontend-runtime\.tar\.gz/);
   assert.doesNotMatch(offlineDockerfile, /\b(?:corepack|pnpm|npm)\b/);
   assert.match(offlineDockerfile, /USER node/);
@@ -43,5 +58,5 @@ test('Iran deployment only refreshes its known host key after the RSA fingerprin
   assert.match(workflow, /ssh-keygen -lf .* -E sha256/);
   assert.match(workflow, /SHA256:WPJOZzUTGx\+XKhYFii4YzFn4LY\/9PydYGGPSVOGn\+Fs/);
   assert.match(workflow, /ssh-keygen -R .*known_hosts/);
-  assert.match(workflow, /StrictHostKeyChecking=yes/);
+  assert.match(uploadClient, /StrictHostKeyChecking=yes/);
 });

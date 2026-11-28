@@ -6,15 +6,24 @@
 اجرای هم‌زمان نسخه‌ها با `concurrency` صف‌بندی می‌شود.
 
 ترتیب QA عبارت است از نصب قفل‌شده pnpm، typecheck، lint بدون warning، تست‌های
-Node، کنترل بازتولید client API، build production و HTTP fixture production.
-پس از QA، runner همان `GITHUB_SHA` را داخل image رسمی `node:24.18.0-alpine` دوباره با pnpm قفل‌شده
-build می‌کند و خروجی standalone، static و public را در یک archive runtime قرار می‌دهد. بستهٔ deploy از
+Node و کنترل بازتولید client API. سپس runner همان `GITHUB_SHA` را داخل image رسمی
+`node:24.18.0-alpine` با pnpm قفل‌شده فقط یک بار build می‌کند، HTTP fixture
+production را روی همان خروجی اجرا می‌کند. پوشهٔ `node_modules` خروجی standalone
+را در یک بستهٔ جدا با شناسهٔ محتوایی نگه می‌دارد و کد، static و public را در
+archive runtime قرار می‌دهد. شناسه از خود خروجی گرفته می‌شود، چون مجموعهٔ
+فایل‌های trace شده ممکن است حتی با lockfile ثابت و تغییر کد عوض شود.
+بستهٔ deploy از
 `git archive` همان SHA ساخته می‌شود و `deploy/ci/Dockerfile.offline` را همراه این runtime حمل می‌کند؛
 بنابراین سرورهای production هیچ Corepack، pnpm install یا Next build اجرا نمی‌کنند و به npm registry
-وابسته نیستند. `.env`، cache و dependencyهای build داخل بستهٔ نهایی نیستند و اندازهٔ archive پیش از ارسال
+وابسته نیستند. `.env`، cache و dependencyهای build داخل بستهٔ سورس نیستند و اندازهٔ هر archive پیش از ارسال
 با سقف ۵۱۲ MiB کنترل می‌شود.
 
-انتشار ابتدا روی سرور ایران و بعد روی سرور خارج انجام می‌شود. هر سرور image
+انتشار ابتدا روی سرور ایران و بعد روی سرور خارج انجام می‌شود. آرشیو با بخش‌های
+۴ MiB و SHA-256 هر بخش منتقل می‌شود. بستهٔ dependency فقط وقتی محتوای جدید داشته
+باشد دوباره ارسال می‌شود. پس از اختلال شبکه، client با `upload-status`
+از اولین بخش ناقص ادامه می‌دهد و تا ۱۰ گذر با فاصلهٔ افزایشی تلاش می‌کند.
+پیش از اجرای workflow جدید، نسخهٔ تازهٔ `deploy/ci/iranplaza-deploy` از مخزن
+بک‌اند باید روی هر دو سرور نصب شده باشد. هر سرور image
 مستقل با tag شامل SHA کامل می‌سازد، کانتینر frontend را جایگزین می‌کند، منتظر
 health check می‌ماند و صفحه اصلی را روی loopback درخواست می‌کند. در شکست rollout
 همان ناحیه به image قبلی برمی‌گردد و ناحیه بعدی اجرا نمی‌شود.
@@ -33,6 +42,12 @@ workflow از کلید SSH محدودشده استفاده می‌کند، نه 
 اجرای دستی از تب Actions برای recovery یا آزمون secretها ممکن است. اجرای موفق
 pipeline تأیید build و smoke داخلی هر دو ناحیه است، نه آزمون SMS، پرداخت یا DNS
 از همه شبکه‌های کاربران.
+
+بازبینی محلی ۲۹ نوامبر ۲۰۲۶ شامل actionlint، بررسی نحوی Bash، typecheck،
+lint، ۱۷۹ تست Node، `api:check`، build محلی Next و آزمون production HTTP بود؛
+همه موفق شدند. آزمون انتقال چندبخشی helper در کانتینر Linux موفق شد. بسته‌بندی
+Alpine و آپلود واقعی روی دو سرور هنوز اجرا نشده‌اند؛ برای فعال‌سازی، helper جدید
+باید پیش از workflow روی هر دو میزبان نصب شود.
 
 در رخداد ۲۵ اکتبر ۲۰۲۶، QA فرانت موفق بود اما rollout ایران هنگام دانلود
 `pnpm-11.18.0.tgz` توسط Corepack با `UND_ERR_HEADERS_TIMEOUT` شکست خورد. بستهٔ standalone آفلاین

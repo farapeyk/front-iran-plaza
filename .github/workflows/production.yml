@@ -19,7 +19,7 @@ jobs:
   verify-and-deploy:
     name: Verify and deploy frontend
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       NEXT_PUBLIC_GA4_MEASUREMENT_ID: G-KBY6RHW6MQ
       NEXT_PUBLIC_CLARITY_PROJECT_ID: ytzg76hino
@@ -48,11 +48,6 @@ jobs:
           pnpm run lint
           pnpm run test
           pnpm run api:check
-          BACKEND_INTERNAL_URL=http://127.0.0.1:1 \
-          SITE_URL=https://iran-plaza.ir \
-          JWT_ACCESS_SECRET=github-actions-build-only-secret-32-bytes \
-          pnpm run build
-          pnpm run test:production
 
       - name: Prepare offline Alpine standalone bundle
         run: |
@@ -77,6 +72,7 @@ jobs:
             --volume "$pnpm_store:/pnpm/store" \
             node:24.18.0-alpine \
             sh -euc '
+              apk add --no-cache tar
               corepack enable
               install -d /work /runtime/.next
               cp -a /source/. /work/
@@ -84,6 +80,10 @@ jobs:
               pnpm config set store-dir /pnpm/store
               pnpm install --frozen-lockfile
               pnpm run build
+              pnpm run test:production
+              tar -C .next/standalone --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+                -czf /output/frontend-dependencies.tar.gz node_modules
+              rm -rf .next/standalone/node_modules
               cp -a .next/standalone/. /runtime/
               cp -a .next/static /runtime/.next/static
               cp -a public /runtime/public
@@ -91,6 +91,7 @@ jobs:
             '
 
           tar -tzf "$runtime_output/frontend-runtime.tar.gz" | grep -qx './server.js'
+          tar -tzf "$runtime_output/frontend-dependencies.tar.gz" | grep -qx 'node_modules/'
 
       - name: Validate deployment secrets
         env:
@@ -109,16 +110,24 @@ jobs:
         run: |
           package_root="$RUNNER_TEMP/frontend-source"
           runtime_output="$RUNNER_TEMP/frontend-runtime-output"
-          install -d -m 0755 "$package_root"
+          dependency_root="$RUNNER_TEMP/frontend-dependency-package"
+          install -d -m 0755 "$package_root" "$dependency_root"
           git archive --format=tar "$GITHUB_SHA" | tar -xf - -C "$package_root"
           install -m 0644 deploy/ci/Dockerfile.offline "$package_root/Dockerfile"
           install -m 0644 "$runtime_output/frontend-runtime.tar.gz" "$package_root/.deploy-frontend-runtime.tar.gz"
+          install -m 0644 "$runtime_output/frontend-dependencies.tar.gz" "$dependency_root/.deploy-frontend-dependencies.tar.gz"
+          tar -C "$dependency_root" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+            -czf "$RUNNER_TEMP/frontend-dependencies.tar.gz" .
+          dependency_revision=$(sha256sum "$RUNNER_TEMP/frontend-dependencies.tar.gz" | cut -c 1-40)
+          printf '%s\n' "$dependency_revision" >"$package_root/.deploy-runtime-dependency-revision"
+          printf '%s\n' "$dependency_revision" >"$RUNNER_TEMP/frontend-dependency-revision"
           tar -C "$package_root" -czf "$RUNNER_TEMP/frontend-source.tar.gz" .
 
           archive_bytes=$(stat -c '%s' "$RUNNER_TEMP/frontend-source.tar.gz")
           test "$archive_bytes" -gt 0
           test "$archive_bytes" -le $((512 * 1024 * 1024))
           echo "Packaged offline frontend archive: $archive_bytes bytes"
+          test "$(stat -c '%s' "$RUNNER_TEMP/frontend-dependencies.tar.gz")" -le $((512 * 1024 * 1024))
 
       - name: Install pinned Iranian deploy host key
         env:
@@ -133,7 +142,13 @@ jobs:
           host=${IRAN_TARGET#*@}
           scan_file=$(mktemp)
           trap 'rm -f "$scan_file"' EXIT
-          ssh-keyscan -T 10 -t rsa -p "$IRAN_PORT" "$host" 2>/dev/null >"$scan_file"
+          for attempt in 1 2 3 4 5; do
+            if ssh-keyscan -T 10 -t rsa -p "$IRAN_PORT" "$host" 2>/dev/null >"$scan_file" \
+              && test -s "$scan_file"; then
+              break
+            fi
+            sleep "$((attempt * 3))"
+          done
           test -s "$scan_file" || { echo 'Iran deploy host did not present an RSA host key' >&2; exit 1; }
 
           actual_fingerprint=$(ssh-keygen -lf "$scan_file" -E sha256 | awk '{print $2}')
@@ -147,7 +162,7 @@ jobs:
           cat "$scan_file" >>"$HOME/.ssh/known_hosts"
           chmod 0600 "$HOME/.ssh/known_hosts"
 
-      - name: Deploy Iran, then foreign region
+      - name: Upload and deploy both regions
         env:
           DEPLOY_SSH_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
           IRAN_TARGET: ${{ secrets.PROD_IRAN_SSH_TARGET }}
@@ -159,22 +174,12 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" >"$HOME/.ssh/id_ed25519"
           chmod 0600 "$HOME/.ssh/id_ed25519"
 
-          ssh_options=(
-            -i "$HOME/.ssh/id_ed25519"
-            -o BatchMode=yes
-            -o IdentitiesOnly=yes
-            -o StrictHostKeyChecking=yes
-            -o ConnectTimeout=20
-            -o ServerAliveInterval=30
-            -o ServerAliveCountMax=20
-          )
-
-          deploy_region() {
-            local target=$1
-            local port=$2
-            cat "$RUNNER_TEMP/frontend-source.tar.gz" | ssh "${ssh_options[@]}" -p "$port" "$target" "upload frontend $GITHUB_SHA"
-            ssh "${ssh_options[@]}" -p "$port" "$target" "deploy frontend $GITHUB_SHA"
-          }
-
-          deploy_region "$IRAN_TARGET" "$IRAN_PORT"
-          deploy_region "$FOREIGN_TARGET" "$FOREIGN_PORT"
+          dependency_revision=$(cat "$RUNNER_TEMP/frontend-dependency-revision")
+          dependency_archive="$RUNNER_TEMP/frontend-dependencies.tar.gz"
+          archive="$RUNNER_TEMP/frontend-source.tar.gz"
+          UPLOAD_ONLY=1 bash deploy/ci/upload-release.sh \
+            "$dependency_archive" frontend-deps "$dependency_revision" "$IRAN_TARGET" "$IRAN_PORT"
+          bash deploy/ci/upload-release.sh "$archive" frontend "$GITHUB_SHA" "$IRAN_TARGET" "$IRAN_PORT"
+          UPLOAD_ONLY=1 bash deploy/ci/upload-release.sh \
+            "$dependency_archive" frontend-deps "$dependency_revision" "$FOREIGN_TARGET" "$FOREIGN_PORT"
+          bash deploy/ci/upload-release.sh "$archive" frontend "$GITHUB_SHA" "$FOREIGN_TARGET" "$FOREIGN_PORT"
