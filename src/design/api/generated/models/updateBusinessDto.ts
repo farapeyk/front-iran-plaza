@@ -19,7 +19,10 @@ export interface UpdateBusinessDto {
      */
   name?: string;
   city?: string;
-  /** بیوگرافی کوتاه — محدود به ۱۰۰ کاراکتر طبق طرح */
+  /**
+     * بیوگرافی کسب‌وکار
+     * @maxLength 500
+     */
   description?: string;
   /** متن کامل صفحه «درباره ما» — بدون محدودیت کاراکتر مشخص */
   aboutText?: string;

@@ -13,6 +13,7 @@ export interface CreateBusinessDto {
      * @maxLength 150
      */
   name: string;
+  /** @maxLength 500 */
   description?: string;
   city?: string;
   /** @pattern ^(?:0|\+98|0098)[1-9]\d{9}$ */

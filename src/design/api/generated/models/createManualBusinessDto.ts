@@ -21,6 +21,7 @@ export interface CreateManualBusinessDto {
   categoryIds: string[];
   /** @maxLength 150 */
   city: string;
+  /** @maxLength 500 */
   description?: string;
   address?: string;
   businessType?: CreateManualBusinessDtoBusinessType;

@@ -136,7 +136,7 @@ export function ManualBusinessForm({ plans, categories }: { plans: PlanSummary[]
 
       <div className="space-y-2">
         <label className="text-sm font-medium">توضیحات <span className="text-muted-foreground">(اختیاری)</span></label>
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={100} rows={2} disabled={isPending} className={fieldClass()} />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} rows={3} disabled={isPending} className={fieldClass()} />
       </div>
 
       <div className="space-y-2">

@@ -29011,7 +29011,8 @@
           },
           "description": {
             "type": "string",
-            "example": "بهترین رستوران سنتی شیراز با ۲۰ سال تجربه"
+            "example": "بهترین رستوران سنتی شیراز با ۲۰ سال تجربه",
+            "maxLength": 500
           },
           "city": {
             "type": "string",
@@ -29153,7 +29154,8 @@
           },
           "description": {
             "type": "string",
-            "description": "بیوگرافی کوتاه — محدود به ۱۰۰ کاراکتر طبق طرح"
+            "description": "بیوگرافی کسب‌وکار",
+            "maxLength": 500
           },
           "aboutText": {
             "type": "string",
@@ -30342,7 +30344,8 @@
             "maxLength": 150
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 500
           },
           "address": {
             "type": "string"

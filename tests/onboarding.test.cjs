@@ -20,6 +20,26 @@ test('eleven ordered steps lead to the complete editor', () => {
   assert.equal(profileStepUrl(11), '/dashboard/business/profile');
 });
 
+test('business biography accepts 500 characters and rejects 501', () => {
+  const { businessInfoSchema } = load('src/features/business/schemas/business-info.schema.ts');
+  const valid = { name: 'Shop', phone: '09120000000', bio: 'a'.repeat(500), categoryId: 'category', province: 'Fars', city: 'Shiraz' };
+  assert.equal(businessInfoSchema.safeParse(valid).success, true);
+  assert.equal(businessInfoSchema.safeParse({ ...valid, bio: 'a'.repeat(501) }).success, false);
+
+  const { validateMutation } = load('src/lib/api/mutation-validation.ts');
+  const create = { name: 'Shop', phone: '09120000000', city: 'Shiraz', categoryIds: ['category'], description: valid.bio, address: 'Street', businessType: 'SOLE_PROPRIETOR' };
+  const manual = { ...create, ownerPhone: '09120000000', registrationType: 'IN_PERSON' };
+  delete manual.businessType;
+  for (const [path, method, body] of [
+    ['/api/businesses', 'POST', create],
+    ['/api/businesses/business-id', 'PATCH', { description: valid.bio }],
+    ['/api/admin/businesses', 'POST', manual],
+  ]) {
+    assert.equal(validateMutation(path, method, body), null);
+    assert.ok(validateMutation(path, method, { ...body, description: 'a'.repeat(501) }));
+  }
+});
+
 test('category options show parent paths and tolerate orphaned/cyclic data', () => {
   const { categoryOptions } = load('src/features/business/lib/category-options.ts');
   const options = categoryOptions([{ id: 'root', name: 'خوراک' }, { id: 'child', name: 'کافه', parentId: 'root' }, { id: 'orphan', name: 'سایر', parentId: 'missing' }, { id: 'cycle', name: 'حلقه', parentId: 'cycle' }]);

@@ -814,7 +814,7 @@ function ProfileEditForm({ section }: { section: ProfileEditKey }) {
                 label="بیوگرافی"
                 requiredMark
                 placeholder="یک بیوگرافی کوتاه و مفید از کسب و کار خود بنویسید"
-                hint="حداکثر ۱۰۰ کاراکتر"
+                hint="حداکثر ۵۰۰ کاراکتر"
                 rows={3}
               />
               <Field label="دسته بندی" placeholder="دسته بندی را انتخاب کنید" />

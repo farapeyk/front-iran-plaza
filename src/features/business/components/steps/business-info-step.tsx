@@ -104,12 +104,12 @@ export function BusinessInfoStep({ categories, onNext, existingBusinessId, initi
                 {...field}
                 id={field.name}
                 rows={3}
-                maxLength={100}
+                maxLength={500}
                 placeholder="یک بیوگرافی کوتاه و مفید از کسب و کار خود بنویسید"
                 disabled={isPending}
                 className={fieldClass(fieldState.invalid)}
               />
-              <p className="text-xs text-neutral-400">حداکثر ۱۰۰ کاراکتر ({bioValue.length}/۱۰۰)</p>
+              <p className="text-xs text-neutral-400">حداکثر ۵۰۰ کاراکتر ({bioValue.length}/۵۰۰)</p>
               {fieldState.error && <p className="text-sm text-destructive">{fieldState.error.message}</p>}
             </div>
           )}

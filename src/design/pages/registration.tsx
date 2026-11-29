@@ -315,7 +315,7 @@ function BusinessRegistrationPage() {
   const step1Valid =
     bizName.trim().length > 0 &&
     bio.trim().length > 0 &&
-    bio.length <= 100 &&
+    bio.length <= 500 &&
     category.trim().length > 0 &&
     province.trim().length > 0 &&
     city.trim().length > 0
@@ -552,13 +552,13 @@ function BusinessRegistrationPage() {
             </label>
             <textarea
               value={bio}
-              onChange={(e) => setBio(e.target.value.slice(0, 100))}
+              onChange={(e) => setBio(e.target.value.slice(0, 500))}
               rows={3}
               placeholder="یک بیوگرافی کوتاه و مفید از کسب و کار خود بنویسید"
               className="w-full rounded-[var(--radius-xs)] border border-[var(--input-border)] bg-transparent p-[var(--lg)] text-right text-base outline-none placeholder:text-[var(--input-placeholder)] focus:border-[var(--input-border-active)]"
             />
             <p className="text-right text-sm text-[var(--input-label)]">
-              حداکثر ۱۰۰ کاراکتر ({bio.length}/۱۰۰)
+              حداکثر ۵۰۰ کاراکتر ({bio.length}/۵۰۰)
             </p>
           </div>
           <div className="space-y-1">

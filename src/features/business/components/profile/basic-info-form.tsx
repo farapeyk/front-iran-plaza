@@ -112,12 +112,12 @@ async function handleLogoChange(file: File | null) {
         <textarea
           value={bio}
           onChange={(e) => setBio(e.target.value)}
-          maxLength={100}
+          maxLength={500}
           rows={3}
           disabled={isPending}
           className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
-        <p className="text-xs text-neutral-400">حداکثر ۱۰۰ کاراکتر ({bio.length}/۱۰۰)</p>
+        <p className="text-xs text-neutral-400">حداکثر ۵۰۰ کاراکتر ({bio.length}/۵۰۰)</p>
       </div>
 
       <div className="space-y-2">

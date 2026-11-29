@@ -37,6 +37,9 @@ test('frontend contract keeps the reviewed backend names and operations, with co
   assert.equal(profile.properties.isCip.type, 'boolean');
   assert.ok(profile.required.includes('isCip'));
   const cipDto = schema.components.schemas.UpdateCipStatusDto;
+  for (const dto of ['CreateBusinessDto', 'UpdateBusinessDto', 'CreateManualBusinessDto']) {
+    assert.equal(schema.components.schemas[dto].properties.description.maxLength, 500);
+  }
   assert.equal(cipDto.properties.isCip.type, 'boolean');
   assert.ok(cipDto.required.includes('isCip'));
   const cipOperation = schema.paths['/api/admin/businesses/{id}/cip'].patch;

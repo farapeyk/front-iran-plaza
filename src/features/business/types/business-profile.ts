@@ -3,7 +3,7 @@ export interface BusinessProfile {
   onboardingStep: number;
   categories?: { categoryId: string }[];
   name: string;
-  description: string | null; // بیوگرافی کوتاه (حداکثر ۱۰۰ کاراکتر)
+  description: string | null; // بیوگرافی کوتاه (حداکثر ۵۰۰ کاراکتر)
   aboutText: string | null; // متن کامل «درباره ما»
   phone: string;
   phone2: string | null;

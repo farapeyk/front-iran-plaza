@@ -123,7 +123,7 @@ const workingHour = z.object({
 }, 'ساعات کاری معتبر نیست.');
 
 export const profilePatchSchema = z.object({
-  name: text.max(150).optional(), description: z.string().max(100).optional(), aboutText: optionalText,
+  name: text.max(150).optional(), description: z.string().max(500).optional(), aboutText: optionalText,
   phone: text.max(30).optional(), phone2: z.string().max(30).nullable().optional(), whatsapp: z.string().max(30).nullable().optional(),
   city: text.max(150).optional(), address: z.string().max(1000).optional(), neighborhood: z.string().max(100).optional(),
   latitude: z.number().min(-90).max(90).optional(), longitude: z.number().min(-180).max(180).optional(),
@@ -132,7 +132,7 @@ export const profilePatchSchema = z.object({
 }).strict().refine(value => Object.keys(value).length > 0, 'هیچ فیلدی برای ذخیره ارسال نشده است.');
 
 const schemas: Record<string, z.ZodType> = {
-  'POST businesses': z.object({ name: text.max(150), phone: text.max(30), city: text, categoryIds: z.array(id).min(1), description: z.string().max(100).optional(), address: text, businessType: z.enum(['SOLE_PROPRIETOR','COMPANY','BRANCH']) }).strict(),
+  'POST businesses': z.object({ name: text.max(150), phone: text.max(30), city: text, categoryIds: z.array(id).min(1), description: z.string().max(500).optional(), address: text, businessType: z.enum(['SOLE_PROPRIETOR','COMPANY','BRANCH']) }).strict(),
   'PATCH businesses/id': profilePatchSchema,
   'POST businesses/id/documents': z.object({ type: z.enum(['NATIONAL_ID_FRONT','NATIONAL_ID_BACK','BUSINESS_LICENSE_PHOTO']), fileId: id, companyName: optionalText, licenseNumber: optionalText, unionCode: optionalText, issueDate: z.union([z.iso.date(), z.iso.datetime({ offset: true })]).optional() }).strict(),
   'POST businesses/id/onboarding/advance': z.object({ step: z.number().int().min(0).max(10) }).strict(),
@@ -152,7 +152,7 @@ const schemas: Record<string, z.ZodType> = {
   'PATCH admin/reviews/id': z.object({ status: z.enum(['PENDING','APPROVED','REJECTED']) }).strict(),
   'PATCH admin/businesses/id/cip': z.object({ isCip: z.boolean() }).strict(),
   'PATCH admin/businesses/id/plan': z.object({ planId: id }).strict(),
-  'POST admin/businesses': z.object({ ownerPhone: z.string().regex(/^09\d{9}$/), ownerFullName: z.string().max(200).optional(), ownerNationalCode: z.string().regex(/^\d{10}$/).optional(), name: text.min(2).max(150), phone: z.string().regex(/^(?:0|\+98|0098)[1-9]\d{9}$/), city: text.max(150), categoryIds: z.array(id).min(1).max(5), description: z.string().max(100).optional(), address: z.string().max(1000).optional(), businessType: z.enum(['SOLE_PROPRIETOR','COMPANY','BRANCH']).optional(), registrationType: z.enum(['IN_PERSON','TELEPHONE']) }).strict(),
+  'POST admin/businesses': z.object({ ownerPhone: z.string().regex(/^09\d{9}$/), ownerFullName: z.string().max(200).optional(), ownerNationalCode: z.string().regex(/^\d{10}$/).optional(), name: text.min(2).max(150), phone: z.string().regex(/^(?:0|\+98|0098)[1-9]\d{9}$/), city: text.max(150), categoryIds: z.array(id).min(1).max(5), description: z.string().max(500).optional(), address: z.string().max(1000).optional(), businessType: z.enum(['SOLE_PROPRIETOR','COMPANY','BRANCH']).optional(), registrationType: z.enum(['IN_PERSON','TELEPHONE']) }).strict(),
   'POST admin/users/super-admin': createSuperAdmin,
   'PATCH admin/users/id': updateAdminUser,
   'DELETE admin/users/id': deleteUserReason,
