@@ -79,6 +79,14 @@ test('mutation schemas reject forged identifiers, invalid content and unknown fi
   assert.equal(validateMutation('/api/businesses/id/documents','POST',{ type:'BUSINESS_LICENSE_PHOTO', fileId:'file_1', issueDate:'2024-03-20' }), null);
 });
 
+test('campaign banner mutation accepts HTML with CSS and a destination link', () => {
+  const { validateMutation } = load('src/lib/api/mutation-validation.ts');
+  const banner = { enabled: true, mode: 'HTML', title: 'Yalda', height: 60, html: '<img src="/yalda.png">', css: 'img { width: 100%; }', targetUrl: '/campaign' };
+  assert.equal(validateMutation('/api/admin/campaign-banner', 'PATCH', banner), null);
+  assert.ok(validateMutation('/api/admin/campaign-banner', 'PATCH', { ...banner, targetUrl: 'javascript:alert(1)' }));
+  assert.ok(validateMutation('/api/admin/campaign-banner', 'PATCH', { ...banner, css: 'x'.repeat(100001) }));
+});
+
 test('content CMS mutations are allowlisted and validated before reaching the backend', () => {
   const { validateMutation } = load('src/lib/api/mutation-validation.ts');
   const article = {

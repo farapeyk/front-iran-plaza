@@ -28953,6 +28953,9 @@
                     {
                       "type": "object",
                       "properties": {
+                        "css": {
+                          "type": "string"
+                        },
                         "enabled": {
                           "type": "boolean"
                         },
@@ -28967,6 +28970,9 @@
                           "enum": [
                             "HTML"
                           ]
+                        },
+                        "targetUrl": {
+                          "type": "string"
                         },
                         "title": {
                           "type": "string"
@@ -31515,13 +31521,20 @@
             "maximum": 240
           },
           "html": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 900000
+          },
+          "css": {
+            "type": "string",
+            "maxLength": 100000
           },
           "imageUrl": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 2048
           },
           "targetUrl": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 2048
           }
         },
         "required": [

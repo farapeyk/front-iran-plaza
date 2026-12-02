@@ -94,6 +94,14 @@ const articleBanner = z.object({
   endsAt: z.iso.datetime({ offset: true }).nullable().optional(),
   sortOrder: z.number().int().min(0).optional(),
 }).strict();
+const campaignUrl = z.string().max(2048).refine(value => {
+  if (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') && !/[\u0000-\u001f]/.test(value)) return true;
+  try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
+});
+const campaignBanner = z.discriminatedUnion('mode', [
+  z.object({ enabled: z.boolean(), mode: z.literal('HTML'), title: z.string().trim().min(1).max(120), height: z.number().int().min(40).max(240), html: z.string().max(900000), css: z.string().max(100000).optional(), targetUrl: z.union([campaignUrl, z.literal('')]).optional() }).strict().refine(value => !value.enabled || !!value.html.trim()),
+  z.object({ enabled: z.boolean(), mode: z.literal('IMAGE'), title: z.string().trim().min(1).max(120), height: z.number().int().min(40).max(240), imageUrl: z.union([campaignUrl, z.literal('')]), targetUrl: z.union([campaignUrl, z.literal('')]) }).strict().refine(value => !value.enabled || (!!value.imageUrl && !!value.targetUrl)),
+]);
 const createSuperAdmin = z.object({
   phone: z.string().regex(/^09\d{9}$/),
   fullName: text.min(2).max(120),
@@ -132,6 +140,7 @@ export const profilePatchSchema = z.object({
 }).strict().refine(value => Object.keys(value).length > 0, 'هیچ فیلدی برای ذخیره ارسال نشده است.');
 
 const schemas: Record<string, z.ZodType> = {
+  'PATCH admin/campaign-banner': campaignBanner,
   'POST businesses': z.object({ name: text.max(150), phone: text.max(30), city: text, categoryIds: z.array(id).min(1), description: z.string().max(500).optional(), address: text, businessType: z.enum(['SOLE_PROPRIETOR','COMPANY','BRANCH']) }).strict(),
   'PATCH businesses/id': profilePatchSchema,
   'POST businesses/id/documents': z.object({ type: z.enum(['NATIONAL_ID_FRONT','NATIONAL_ID_BACK','BUSINESS_LICENSE_PHOTO']), fileId: id, companyName: optionalText, licenseNumber: optionalText, unionCode: optionalText, issueDate: z.union([z.iso.date(), z.iso.datetime({ offset: true })]).optional() }).strict(),

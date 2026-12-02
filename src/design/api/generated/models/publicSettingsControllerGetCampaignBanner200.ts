@@ -7,10 +7,12 @@
  */
 
 export type PublicSettingsControllerGetCampaignBanner200 = {
+  css?: string;
   enabled: boolean;
   height: number;
   html: string;
   mode: 'HTML';
+  targetUrl?: string;
   title: string;
 } | {
   enabled: boolean;

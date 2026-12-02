@@ -1149,6 +1149,7 @@ tests/business-category-routing.test.cjs
 tests/business-events.test.cjs
 tests/business-seo.test.cjs
 tests/business-slug.test.cjs
+tests/campaign-banner.test.cjs
 tests/category-icons.test.cjs
 tests/cip.test.cjs
 tests/client-address.test.cjs

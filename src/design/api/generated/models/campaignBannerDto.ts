@@ -16,7 +16,12 @@ export interface CampaignBannerDto {
      * @maximum 240
      */
   height: number;
+  /** @maxLength 900000 */
   html?: string;
+  /** @maxLength 100000 */
+  css?: string;
+  /** @maxLength 2048 */
   imageUrl?: string;
+  /** @maxLength 2048 */
   targetUrl?: string;
 }
