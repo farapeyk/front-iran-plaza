@@ -9,6 +9,7 @@
     "ArticleTableRowDto",
     "AssignContentAuthorDto",
     "AssignRoleDto",
+    "CampaignBannerDto",
     "ChargeWalletDto",
     "CreateArticleBannerDto",
     "CreateArticleCategoryDto",
@@ -232,6 +233,10 @@
     "schemas/ModerateArticleFeedbackDto/properties/status": [
       "APPROVED",
       "REJECTED"
+    ],
+    "schemas/CampaignBannerDto/properties/mode": [
+      "HTML",
+      "IMAGE"
     ],
     "schemas/UpdateAdminUserDto/properties/userType": [
       "CUSTOMER",

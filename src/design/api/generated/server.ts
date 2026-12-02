@@ -91,6 +91,7 @@ import type {
   BusinessProfileControllerUpdateProductCategory200,
   BusinessProfileControllerUpdateService200,
   BusinessProfileControllerUpdateWorkingHours200Item,
+  CampaignBannerDto,
   CategoriesAdminControllerDelete200,
   CategoriesAdminControllerGetAll200Item,
   CategoriesAdminControllerUpdate200,
@@ -144,6 +145,7 @@ import type {
   PaymentControllerVerifyCallback200,
   PaymentControllerVerifyCallbackParams,
   PlanControllerGetActivePlans200Item,
+  PublicSettingsControllerGetCampaignBanner200,
   PublicSettingsControllerGetTrackingEnabled200,
   RbacControllerAssignRole201,
   RbacControllerCreateRole201,
@@ -5133,6 +5135,86 @@ export const contentAdminControllerRevoke = async (userId: string, options?: Par
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getAdminPanelControllerGetCampaignBannerUrl = () => {
+
+
+
+
+  return `/api/admin/campaign-banner`
+}
+
+export const adminPanelControllerGetCampaignBanner = async ( options?: Parameters<typeof serverFetch>[1]): Promise<unknown> => {
+
+  return serverFetch<unknown>(getAdminPanelControllerGetCampaignBannerUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getAdminPanelControllerUpdateCampaignBannerUrl = () => {
+
+
+
+
+  return `/api/admin/campaign-banner`
+}
+
+export const adminPanelControllerUpdateCampaignBanner = async (campaignBannerDto: CampaignBannerDto, options?: Parameters<typeof serverFetch>[1]): Promise<unknown> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return serverFetch<unknown>(getAdminPanelControllerUpdateCampaignBannerUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(campaignBannerDto)
+  }
+);}
+
+
+
+export const getPublicSettingsControllerGetCampaignBannerUrl = () => {
+
+
+
+
+  return `/api/settings/campaign-banner`
+}
+
+/**
+ * @summary بنر فعال کمپین در بالای سایت
+ */
+export const publicSettingsControllerGetCampaignBanner = async ( options?: Parameters<typeof serverFetch>[1]): Promise<PublicSettingsControllerGetCampaignBanner200> => {
+
+  return serverFetch<PublicSettingsControllerGetCampaignBanner200>(getPublicSettingsControllerGetCampaignBannerUrl(),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

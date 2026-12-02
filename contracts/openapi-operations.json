@@ -480,6 +480,16 @@
     "operationId": "AdminPanelController_getPayments"
   },
   {
+    "route": "/api/admin/campaign-banner",
+    "method": "get",
+    "operationId": "AdminPanelController_getCampaignBanner"
+  },
+  {
+    "route": "/api/admin/campaign-banner",
+    "method": "patch",
+    "operationId": "AdminPanelController_updateCampaignBanner"
+  },
+  {
     "route": "/api/admin/coupons",
     "method": "get",
     "operationId": "AdminPanelController_getCoupons"
@@ -603,6 +613,11 @@
     "route": "/api/admin/businesses/{id}/plan/downgrade",
     "method": "patch",
     "operationId": "AdminBusinessController_downgradeToFree"
+  },
+  {
+    "route": "/api/settings/campaign-banner",
+    "method": "get",
+    "operationId": "PublicSettingsController_getCampaignBanner"
   },
   {
     "route": "/api/settings/tracking-enabled",

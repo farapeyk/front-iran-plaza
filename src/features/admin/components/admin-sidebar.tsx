@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Building2, Wallet, ShieldCheck, Tags, MessageSquare, LogOut, Users, Ban, BookPlusIcon, PenLine } from "lucide-react"; // ✅ Ban اضافه شد
+import { LayoutDashboard, Building2, Wallet, ShieldCheck, Tags, MessageSquare, LogOut, Users, Ban, BookPlusIcon, PenLine, Images } from "lucide-react"; // ✅ Ban اضافه شد
 import { adminLogoutAction } from "@/features/admin/actions/admin-auth.action";
 
 const NAV_ITEMS = [
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/admin/businesses/pending", label: "کسب‌وکارهای در انتظار", icon: Building2 },
   { href: "/admin/businesses/rejected", label: "کسب‌وکارهای رد شده", icon: Ban }, 
   { href: "/admin/reviews", label: "نظرات", icon: MessageSquare },
+  { href: "/admin/campaign-banner", label: "بنر کمپینی سایت", icon: Images },
   { href: "/admin/users", label: "کاربران", icon: Users },
   { href: "/admin/content/authors", label: "نویسندگان محتوا", icon: PenLine },
   { href: "/content", label: "ورود به تحریریه", icon: BookPlusIcon },

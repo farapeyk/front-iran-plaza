@@ -70,6 +70,7 @@ src/app/admin/(panel)/businesses/page.tsx
 src/app/admin/(panel)/businesses/pending/page.tsx
 src/app/admin/(panel)/businesses/rejected/page.tsx
 src/app/admin/(panel)/businesses/suspended/page.tsx
+src/app/admin/(panel)/campaign-banner/page.tsx
 src/app/admin/(panel)/categories/page.tsx
 src/app/admin/(panel)/content/authors/page.tsx
 src/app/admin/(panel)/layout.tsx
@@ -170,6 +171,8 @@ src/design/api/generated/models/adminPanelControllerCreateCoupon201.ts
 src/design/api/generated/models/adminPanelControllerCreateCoupon201Scope.ts
 src/design/api/generated/models/adminPanelControllerCreateTaxRule201.ts
 src/design/api/generated/models/adminPanelControllerDeleteReview200.ts
+src/design/api/generated/models/adminPanelControllerGetCampaignBanner401.ts
+src/design/api/generated/models/adminPanelControllerGetCampaignBanner403.ts
 src/design/api/generated/models/adminPanelControllerGetCoupons200.ts
 src/design/api/generated/models/adminPanelControllerGetCoupons200DataItem.ts
 src/design/api/generated/models/adminPanelControllerGetCoupons200DataItemScope.ts
@@ -215,6 +218,10 @@ src/design/api/generated/models/adminPanelControllerGetSettings200Item.ts
 src/design/api/generated/models/adminPanelControllerGetTaxRules200.ts
 src/design/api/generated/models/adminPanelControllerGetTaxRules200DataItem.ts
 src/design/api/generated/models/adminPanelControllerGetTaxRulesParams.ts
+src/design/api/generated/models/adminPanelControllerUpdateCampaignBanner400.ts
+src/design/api/generated/models/adminPanelControllerUpdateCampaignBanner401.ts
+src/design/api/generated/models/adminPanelControllerUpdateCampaignBanner403.ts
+src/design/api/generated/models/adminPanelControllerUpdateCampaignBanner413.ts
 src/design/api/generated/models/adminPanelControllerUpdateCoupon200.ts
 src/design/api/generated/models/adminPanelControllerUpdateCoupon200Scope.ts
 src/design/api/generated/models/adminPanelControllerUpdateReport200.ts
@@ -422,6 +429,8 @@ src/design/api/generated/models/categoriesControllerGetCategories200Item.ts
 src/design/api/generated/models/categoriesControllerGetCategories200ItemAncestorsItem.ts
 src/design/api/generated/models/categoriesControllerGetOne200.ts
 src/design/api/generated/models/categoriesControllerGetOne200AncestorsItem.ts
+src/design/api/generated/models/campaignBannerDto.ts
+src/design/api/generated/models/campaignBannerDtoMode.ts
 src/design/api/generated/models/chargeWalletDto.ts
 src/design/api/generated/models/chargeWalletDtoType.ts
 src/design/api/generated/models/contentAdminControllerAssign400.ts
@@ -666,6 +675,7 @@ src/design/api/generated/models/planControllerGetActivePlans200Item.ts
 src/design/api/generated/models/planControllerGetActivePlans200ItemFeatures.ts
 src/design/api/generated/models/planControllerGetActivePlans200ItemTier.ts
 src/design/api/generated/models/planFeaturesDto.ts
+src/design/api/generated/models/publicSettingsControllerGetCampaignBanner200.ts
 src/design/api/generated/models/publicSettingsControllerGetTrackingEnabled200.ts
 src/design/api/generated/models/rbacControllerAssignRole201.ts
 src/design/api/generated/models/rbacControllerCreateRole201.ts
@@ -914,6 +924,7 @@ src/design/reference-pages.css
 src/design/styles.css
 src/design/tokens.css
 src/features/admin/actions/admin-auth.action.ts
+src/features/admin/actions/campaign-banner.action.ts
 src/features/admin/actions/categories.action.ts
 src/features/admin/actions/cip.action.ts
 src/features/admin/actions/manual-business.action.ts
@@ -930,6 +941,7 @@ src/features/admin/components/business-city-form.tsx
 src/features/admin/components/business-engagement.tsx
 src/features/admin/components/business-list-filters.tsx
 src/features/admin/components/business-profile-overview.tsx
+src/features/admin/components/campaign-banner-form.tsx
 src/features/admin/components/category-manager.tsx
 src/features/admin/components/cip-status-control.tsx
 src/features/admin/components/create-super-admin-form.tsx
@@ -945,6 +957,7 @@ src/features/admin/components/user-suspension-actions.tsx
 src/features/admin/lib/get-business-detail.ts
 src/features/admin/lib/get-business-page.ts
 src/features/admin/types/plan.ts
+src/features/admin/types/campaign-banner.ts
 src/features/admin/types/user.ts
 src/features/analytics/business-events.ts
 src/features/analytics/configured-site-analytics.tsx
@@ -1071,6 +1084,7 @@ src/features/public/components/business-location-map.tsx
 src/features/public/components/business-locations.tsx
 src/features/public/components/business-profile-media.tsx
 src/features/public/components/business-profile-summary.tsx
+src/features/public/components/campaign-banner.tsx
 src/features/public/components/favorite-button.tsx
 src/features/public/components/features-checklist.tsx
 src/features/public/components/promo-banner.tsx
