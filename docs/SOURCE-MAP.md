@@ -422,6 +422,8 @@ src/design/api/generated/models/businessProfileControllerUpdateProduct200.ts
 src/design/api/generated/models/businessProfileControllerUpdateProductCategory200.ts
 src/design/api/generated/models/businessProfileControllerUpdateService200.ts
 src/design/api/generated/models/businessProfileControllerUpdateWorkingHours200Item.ts
+src/design/api/generated/models/campaignBannerDto.ts
+src/design/api/generated/models/campaignBannerDtoMode.ts
 src/design/api/generated/models/categoriesAdminControllerDelete200.ts
 src/design/api/generated/models/categoriesAdminControllerGetAll200Item.ts
 src/design/api/generated/models/categoriesAdminControllerUpdate200.ts
@@ -429,8 +431,6 @@ src/design/api/generated/models/categoriesControllerGetCategories200Item.ts
 src/design/api/generated/models/categoriesControllerGetCategories200ItemAncestorsItem.ts
 src/design/api/generated/models/categoriesControllerGetOne200.ts
 src/design/api/generated/models/categoriesControllerGetOne200AncestorsItem.ts
-src/design/api/generated/models/campaignBannerDto.ts
-src/design/api/generated/models/campaignBannerDtoMode.ts
 src/design/api/generated/models/chargeWalletDto.ts
 src/design/api/generated/models/chargeWalletDtoType.ts
 src/design/api/generated/models/contentAdminControllerAssign400.ts
@@ -956,8 +956,8 @@ src/features/admin/components/user-edit-form.tsx
 src/features/admin/components/user-suspension-actions.tsx
 src/features/admin/lib/get-business-detail.ts
 src/features/admin/lib/get-business-page.ts
-src/features/admin/types/plan.ts
 src/features/admin/types/campaign-banner.ts
+src/features/admin/types/plan.ts
 src/features/admin/types/user.ts
 src/features/analytics/business-events.ts
 src/features/analytics/configured-site-analytics.tsx
@@ -1093,6 +1093,8 @@ src/features/public/components/review-replies-dialog.tsx
 src/features/public/components/reviews-list.tsx
 src/features/public/components/site-header.tsx
 src/features/public/components/static-location-map.tsx
+src/features/public/components/yalda-banner.css
+src/features/public/components/yalda-banner.tsx
 src/features/public/lib/business-slug.ts
 src/features/public/types/public-business.ts
 src/features/public/types/review.ts
@@ -1186,4 +1188,5 @@ tests/sitemap.test.cjs
 tests/super-admin.test.cjs
 tests/user-deletion.test.cjs
 tests/vip-plans.test.cjs
+tests/yalda-banner.test.cjs
 ```

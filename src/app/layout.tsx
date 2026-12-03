@@ -4,8 +4,10 @@ import { buildSiteVerification, readSiteIntegrations } from "@/features/analytic
 import { siteOrigin } from "@/features/seo/article-seo";
 import { JsonLd } from "@/features/seo/json-ld";
 import { buildSiteStructuredData } from "@/features/seo/site-structured-data";
+import { YaldaBanner } from "@/features/public/components/yalda-banner";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+import "@/features/public/components/yalda-banner.css";
 
 const siteIntegrations = readSiteIntegrations();
 
@@ -44,6 +46,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <JsonLd data={buildSiteStructuredData()} />
+        <YaldaBanner />
         {children}
         <Toaster richColors position="top-center" dir="rtl" />
       </body>
