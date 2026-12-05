@@ -53,6 +53,40 @@ test('BFF refreshes after rejection without replaying mutations, hides cookies a
   } finally {server.closeAllConnections();await new Promise(resolve=>server.close(resolve));if(originalUrl===undefined)delete process.env.BACKEND_INTERNAL_URL;else process.env.BACKEND_INTERNAL_URL=originalUrl;}
 });
 
+test('tracking proxy keeps one first-party visitor across requests and strips spoofed headers', async () => {
+  const previousUrl=process.env.BACKEND_INTERNAL_URL, originalFetch=global.fetch;
+  const visitor='c76c58df-9489-4dad-8ae6-5e21ad06e359';
+  const calls=[];
+  process.env.BACKEND_INTERNAL_URL='http://backend.invalid';
+  global.fetch=async (url,options)=>{calls.push({url,headers:options.headers});return Response.json({queued:true});};
+  const route=load('src/app/api/backend/[...path]/route.ts',{
+    '@/lib/auth/cookies':{getAccessTokenCookie:async()=>undefined},
+    '@/lib/auth/refresh-session':{refreshSession:async()=>({success:false,status:401})},
+    '@/lib/auth/same-origin':load('src/lib/auth/same-origin.ts'),
+    '@/lib/api/backend-url':backendUrls,
+    '@/lib/api/client-address':clientAddress,
+  });
+  const post=(cookie)=>route.POST(new NextRequest('http://frontend.invalid/api/backend/tracking/events',{
+    method:'POST',headers:{origin:'http://frontend.invalid','Content-Type':'application/json',
+      'x-iranplaza-visitor-id':'00000000-0000-4000-8000-000000000000',...(cookie?{cookie}:{})},
+    body:JSON.stringify({sessionId:visitor,businessId:'business-1',type:'VIEW_BUSINESS'}),
+  }),{params:Promise.resolve({path:['tracking','events']})});
+  try {
+    const first=await post();
+    assert.equal(first.status,200);
+    assert.match(first.headers.get('set-cookie'),new RegExp(`iranplaza_visitor=${visitor}`));
+    assert.match(first.headers.get('set-cookie'),/HttpOnly/i);
+    assert.equal(calls[0].headers.get('x-iranplaza-visitor-id'),visitor);
+    assert.equal(calls[0].headers.get('cookie'),null);
+    const second=await post(`iranplaza_visitor=${visitor}`);
+    assert.equal(second.headers.get('set-cookie'),null);
+    assert.equal(calls[1].headers.get('x-iranplaza-visitor-id'),visitor);
+  } finally {
+    global.fetch=originalFetch;
+    if(previousUrl===undefined)delete process.env.BACKEND_INTERNAL_URL;else process.env.BACKEND_INTERNAL_URL=previousUrl;
+  }
+});
+
 test('refresh preserves cookies on temporary failures and malformed tokens, clears only authentication rejection', async () => {
   const original=global.fetch,previous=process.env.BACKEND_INTERNAL_URL;let cleared=0,stored=0;
   const cookies={getRefreshTokenCookie:async()=>'refresh',clearAuthCookies:async()=>cleared++,setAuthCookies:async()=>stored++};

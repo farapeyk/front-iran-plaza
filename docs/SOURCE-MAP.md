@@ -1189,4 +1189,5 @@ tests/super-admin.test.cjs
 tests/user-deletion.test.cjs
 tests/vip-plans.test.cjs
 tests/yalda-banner.test.cjs
+tests/yektanet.test.cjs
 ```
