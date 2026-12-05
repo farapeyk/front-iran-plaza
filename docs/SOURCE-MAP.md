@@ -1046,6 +1046,7 @@ src/features/content/lib/article-content.ts
 src/features/content/lib/article-preview.ts
 src/features/content/lib/article-search.ts
 src/features/content/lib/article-seo-audit.ts
+src/features/content/lib/article-table.ts
 src/features/content/lib/canonical-url.ts
 src/features/content/lib/editorial-tags.ts
 src/features/content/lib/public-paths.ts
@@ -1145,6 +1146,7 @@ tests/article-business-list.test.cjs
 tests/article-search.test.cjs
 tests/article-seo-audit.test.cjs
 tests/article-seo.test.cjs
+tests/article-table-order.test.cjs
 tests/browser/design-transfer.spec.ts
 tests/browser/reference-layout.spec.ts
 tests/business-category-routing.test.cjs
